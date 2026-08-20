@@ -1,0 +1,31 @@
+# Telegram Reminder Management System - Apache Configuration
+
+# Protect config directory
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct access to config and includes
+    RewriteRule ^config/ - [F,L]
+    RewriteRule ^includes/ - [F,L]
+
+    # Protect cron directory from browser access (allow CLI and secret param)
+    RewriteCond %{QUERY_STRING} !secret=
+    RewriteRule ^cron/ - [F,L]
+</IfModule>
+
+# Protect sensitive files
+<FilesMatch "\.(sql|md|lock|log)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>
+
+# Disable directory listing
+Options -Indexes
+
+# Security headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+</IfModule>
